@@ -2,7 +2,7 @@
 
 [Repository Guide](README.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **Last Updated:** 2026-11-16
+> **Last Updated:** 2026-11-24
 
 ## Table of Contents
 
@@ -67,17 +67,17 @@
 - Assessment scores are disclosed.
 - **Assessment Plan:** The quiz component consists of assignments and a presentation, midterm and final exams are held, and attendance and participation are scored.
 - The weeks in which assignments were given are listed in [5. Weekly Plan and Progress](#5-weekly-plan-and-progress). The assignment explanations are in the [`Coursework` index](Coursework/README.md).
-- **Assignment 1 (survey of image processing (deep learning) research papers):** Given in Week 5 and due 2025-10-17 (Fri) 23:59.
+- **Assignment 1 (survey of image processing (deep learning) research papers):** Given in Week 5.
   - Summarize the ResNet paper (K. He et al., "Deep Residual Learning for Image Recognition," CVPR 2016).
   - Choose one image processing task other than image classification, describe it including its input and output, and briefly give an example of where the task is used (e.g., road area detection in self-driving cars).
   - Choose one international paper on that task (cited 100 times or more, with a screenshot of the citation count) and describe the contribution of the research.
   - Include references without fail (using Google Scholar).
   - The length is about 4 pages (Word or PDF), in a free format.
-- **Assignment 2 (GPT paper summary):** Given in Week 11 and due 2025-11-21 (Fri) 23:59. Summarize the GPT paper (A. Radford et al., "Improving Language Understanding by Generative Pre-Training," 2018) in about 4 pages (Word or PDF), in a free format.
+- **Assignment 2 (GPT paper summary):** Given in Week 11. Summarize the GPT paper (A. Radford et al., "Improving Language Understanding by Generative Pre-Training," 2018) in about 4 pages (Word or PDF), in a free format.
 - **Individual project proposal presentation:** Announced in Week 12 and held in Weeks 13-15 (11/25, 12/2, 12/9). Each student presented a proposal for an artificial intelligence application project that uses deep learning for about 5 minutes.
   - The topic was free, and the presentations were assessed on feasibility, technical understanding, creativity, and similar criteria.
   - Students were encouraged, but not required, to include the problem definition and solution, the dataset (how to obtain it for an open dataset or how to collect it otherwise), a specific deep learning model (e.g., YOLOv11 rather than just an object detection model), and how the output of the deep learning model would be used.
-  - Each student prepared presentation slides (ppt), presented them, and submitted them to the assignment board afterwards.
+  - Each student prepared presentation slides (ppt) and presented them.
 
 ---
 
