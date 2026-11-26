@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lab.md) | [한국어](Concepts_Lab.ko.md)
 
-> **최종 수정일:** 2026-11-04
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. `nn.Module`을 상속한 모델 클래스에서 `__init__`과 `forward`가 맡는 역할을 설명할 수 있다
@@ -56,14 +56,14 @@ PyTorch에서 신경망 모델은 `torch.nn.Module`을 상속한 클래스로 �
 
 ### 2.1 모델 정의
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 class CNN(nn.Module):
   def __init__(self):
-    super(CNN, self).__init__() # nn.Module의 다양한 변수를 상속받기 위함
+    super(CNN, self).__init__() # to inherit the various variables of nn.Module
 
     self.conv1 = nn.Conv2d(in_channels=1, out_channels=3, kernel_size=5, stride=1)
     self.conv2 = nn.Conv2d(in_channels=3, out_channels=10, kernel_size=5, stride=1)
@@ -101,7 +101,7 @@ output = cnn(input_x)  # Input Size: (16, 1, 20, 20)
 
 ### 2.2 실행 결과와 크기 계산
 
-```text
+```text wide-ok
 연산 전 torch.Size([16, 1, 20, 20])
 conv1 연산 후 torch.Size([16, 3, 16, 16])
 conv2 연산 후 torch.Size([16, 10, 12, 12])
@@ -137,7 +137,7 @@ fc2 연산 후 torch.Size([16, 10])
 
 다음 모델은 2강 2.12절 AlexNet의 CONV4, CONV5, POOL3과 완전 연결 층 3개를 그대로 옮긴 것이다. 입력은 CONV3의 출력 크기인 $384 \times 13 \times 13$이다.
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -148,7 +148,7 @@ class Mini_Alex(nn.Module):
         super().__init__()
         self.conv1 = nn.Sequential(
             nn.Conv2d(384, 384, 3, 1, 1), # in_channels: 384, out_channels: 384, kernel_size=3x3, stride=1, padding=1
-            nn.ReLU() # 13 유지
+            nn.ReLU() # 13 is kept
             # 384x13x13
         )
         self.conv2 = nn.Sequential(
@@ -195,7 +195,7 @@ print('\n최종 출력 결과:', output.size())
 
 ### 3.2 실행 결과와 크기 계산
 
-```text
+```text wide-ok
 연산 전: torch.Size([10, 384, 13, 13])
 conv1 block 후 결과: torch.Size([10, 384, 13, 13])
 conv2 block 후 결과: torch.Size([10, 256, 6, 6])
@@ -239,7 +239,7 @@ LSTM 실습은 다음 형식의 데이터를 가정한다. 하루의 주가를 �
 
 ### 4.2 모델 정의
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -253,7 +253,7 @@ class LSTM1(nn.Module):
                         batch_first=True
                         )
     self.sigmoid = torch.nn.Sigmoid()
-    self.fc = nn.Linear(64*1, 1) # (hidden_size * bidirectional(True->2), 원하는 output 크기)
+    self.fc = nn.Linear(64*1, 1) # (hidden_size * bidirectional(True->2), desired output size)
 
 
   def forward(self, x):
@@ -287,7 +287,7 @@ print(output)
 
 ### 4.3 실행 결과
 
-```text
+```text wide-ok
 연산 전 torch.Size([32, 30, 4])
 최종층 출력 torch.Size([32, 30, 64])
 마지막 hidden unit 출력 torch.Size([32, 64])
@@ -321,7 +321,7 @@ tensor([[0.5010],
 
 같은 문제를 2강 3.9절의 양방향 LSTM으로 푼다. 노트북에는 2강 그림 18 (b)와 같은 양방향 LSTM의 그림이 함께 들어 있다.
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -346,9 +346,9 @@ class LSTM1(nn.Module):
     print("연산 전", x.size())
     out, (h, c) = self.lstm(x, (h_0, c_0))
     print("최종층 출력",out.shape)
-    o1 = out[:, -1, :64] # 순방향 마지막 출력
+    o1 = out[:, -1, :64] # last output of the forward direction
     print("합치기 전 o1", o1.shape)
-    o2 = out[:, 0, 64:] # 역방향 마지막 출력
+    o2 = out[:, 0, 64:] # last output of the backward direction
     print("합치기 전 o2", o2.shape)
     o = torch.concat((o1, o2), dim=1)
     print("합친 결과", o.shape)
@@ -373,7 +373,7 @@ print(output)
 
 ### 5.2 실행 결과와 두 방향의 마지막 출력
 
-```text
+```text wide-ok
 연산 전 torch.Size([32, 30, 4])
 최종층 출력 torch.Size([32, 30, 128])
 합치기 전 o1 torch.Size([32, 64])
@@ -390,11 +390,11 @@ tensor([[0.5372],
 두 방향의 은닉 상태를 64개씩 꺼낸 뒤 이어 붙이면 다시 128개가 된다. 각 방향의 마지막 은닉 상태가 `out`의 어느 위치에 있는지는 다음과 같다.
 
 ```text
-out[:, t, :]  =  [ 정방향 은닉 상태 (64) | 역방향 은닉 상태 (64) ]
+out[:, t, :]  =  [ forward hidden state (64) | backward hidden state (64) ]
 
-시점 t        0      1      2     ...     28     29
-정방향  →   h0f →  h1f →  h2f →  ... →  h28f → h29f   ← o1 = out[:, -1, :64]
-역방향  ←   h0b ←  h1b ←  h2b ←  ... ←  h28b ← h29b
+time t        0      1      2     ...     28     29
+forward  →  h0f →  h1f →  h2f →  ... →  h28f → h29f   ← o1 = out[:, -1, :64]
+backward ←  h0b ←  h1b ←  h2b ←  ... ←  h28b ← h29b
             ↑
             o2 = out[:, 0, 64:]
 ```

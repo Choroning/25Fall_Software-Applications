@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-26
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 분류, 객체 탐지, 인스턴스 분할을 구분하고, 객체 탐지의 출력이 클래스 분류와 바운딩 박스 회귀로 이루어짐을 설명할 수 있다
@@ -343,9 +343,9 @@ YOLO v1은 입력 이미지를 $S \times S = 7 \times 7$개의 그리드 셀로 
 따라서 셀 하나의 출력은 $B \times 5 + C = 2 \times 5 + 20 = 30$개의 값이고, 전체 출력은 $7 \times 7 \times 30$ 텐서, 즉 1,470개의 숫자이다. 셀 하나의 출력 벡터는 다음과 같이 배치된다.
 
 ```text
-위치   : 0   1   2   3   4  |  5   6   7   8   9  |  10   11  ...  29
-값     : x   y   w   h   c  |  x   y   w   h   c  |  P1   P2  ...  P20
-         바운딩 박스 #1        바운딩 박스 #2        클래스별 조건부 확률
+index  : 0   1   2   3   4  |  5   6   7   8   9  |  10   11  ...  29
+value  : x   y   w   h   c  |  x   y   w   h   c  |  P1   P2  ...  P20
+         bounding box #1       bounding box #2       class conditional probabilities
 ```
 
 *그림 15. 그리드 셀 하나의 30차원 출력 벡터의 배치*
@@ -439,7 +439,7 @@ class 2     s(2,1)   s(2,2)   s(2,3)   ...   s(2,97)  s(2,98)
   ...
 class 20    s(20,1)  s(20,2)  s(20,3)  ...   s(20,97) s(20,98)
 
-s(k,b) = (상자 b의 신뢰도) × (상자 b가 속한 셀의 클래스 k 확률)
+s(k,b) = (confidence of box b) × (probability of class k in the cell of box b)
 ```
 
 *그림 18. 98개 상자 각각에 대한 20개 클래스의 점수 행렬*

@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-19
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 인공지능, 기계학습, 딥러닝의 포함 관계와 지도학습, 비지도학습, 강화학습의 차이를 설명하고, 영상, 소리, 텍스트 응용을 태스크와 모델로 나누어 설명할 수 있다
@@ -848,10 +848,10 @@ $y_2$는 목표보다 작으므로 노드 21로 들어가는 가중치의 기울
 $B$는 배치 크기, $L_i$는 미니 배치의 $i$번째 데이터에 대한 손실이다.
 
 ```text
-|<──────────────────── 전체 데이터셋 ────────────────────>|
+|<────────────────────── full dataset ──────────────────────>|
 [    ][    ][    ][    ][    ][    ][    ][    ][    ][    ]
-|<─>|                                               └ 미니 배치
-배치 크기
+|<─>|                                               └ mini-batch
+batch size
 ```
 
 *그림 19. 전체 데이터셋을 배치 크기만큼의 미니 배치로 나눈 모습*
@@ -867,10 +867,10 @@ $B$는 배치 크기, $L_i$는 미니 배치의 $i$번째 데이터에 대한 �
 - **이터레이션(iteration):** 미니 배치 하나를 학습하는 것을 1 이터레이션이라 한다. 1 이터레이션마다 가중치 갱신이 한 번 일어난다.
 
 ```text
-|<──────────────────── 전체 데이터셋 ────────────────────>|
-[128개][128개][     ][     ][ ... ][     ][     ][128개]
- 1 iter 1 iter                                   1 iter
-|<──────────────────────── 1 epoch ─────────────────────>|
+|<────────────────────── full dataset ──────────────────────>|
+[128 ][128 ][     ][     ][ ... ][     ][     ][128 ]
+1 iter 1 iter                                  1 iter
+|<────────────────────────── 1 epoch ───────────────────────>|
 ```
 
 *그림 20. 배치 크기 128에서 이터레이션과 에포크의 관계*
@@ -919,10 +919,10 @@ GPU가 필요하면 런타임 유형에서 하드웨어 가속기를 GPU(예: T4
 
 ```python
 from google.colab import drive
-drive.mount('/content/drive')   # 권한을 허용하면 Drive가 /content/drive에 연결된다
+drive.mount('/content/drive')   # after granting permission, Drive is attached at /content/drive
 
 import torch
-print(torch.cuda.is_available())  # GPU 런타임이면 True
+print(torch.cuda.is_available())  # True on a GPU runtime
 ```
 
 > **주의:** 세션 저장소에 업로드한 파일과 설치한 패키지는 런타임이 끝나면 사라진다. 계속 쓸 파일은 Google Drive에 두고, 런타임을 새로 시작할 때마다 설치 셀을 다시 실행한다.
@@ -975,14 +975,14 @@ import torch
 torch.set_printoptions(precision=6)
 
 x = torch.tensor(0.5)
-w0 = torch.tensor([0.15, 0.2], requires_grad=True)                   # x1 → 노드 10, 노드 11
-w1 = torch.tensor([[0.4, 0.45], [0.5, 0.55]], requires_grad=True)    # 행: 노드 20, 21 / 열: a10, a11
-t = torch.tensor([0.3, 0.9])                                          # 목표값
+w0 = torch.tensor([0.15, 0.2], requires_grad=True)                   # x1 → node 10, node 11
+w1 = torch.tensor([[0.4, 0.45], [0.5, 0.55]], requires_grad=True)    # rows: nodes 20, 21 / columns: a10, a11
+t = torch.tensor([0.3, 0.9])                                          # targets
 
-a1 = torch.sigmoid(w0 * x)          # 은닉층 출력 [a10, a11]
-a2 = torch.sigmoid(w1 @ a1)         # 출력층 출력 [a20, a21]
-E = 0.5 * ((t - a2) ** 2).sum()     # 전체 오차
-E.backward()                        # 역전파: 모든 기울기 계산
+a1 = torch.sigmoid(w0 * x)          # hidden-layer outputs [a10, a11]
+a2 = torch.sigmoid(w1 @ a1)         # output-layer outputs [a20, a21]
+E = 0.5 * ((t - a2) ** 2).sum()     # total error
+E.backward()                        # backpropagation: compute all gradients
 
 print(a2)
 print(E.item())
@@ -1012,8 +1012,8 @@ tensor([-0.000183, -0.000109])
 - **가상 머신 방식(오른쪽):** 인프라 위의 하이퍼바이저(hypervisor)가 여러 가상 머신을 만들고, 가상 머신마다 게스트 운영체제 전체가 따로 들어간다. 격리는 강하지만 운영체제를 통째로 실행하므로 무겁다.
 
 ```bash
-docker pull pytorch/pytorch                                              # PyTorch가 설치된 이미지 받기
-docker run -it pytorch/pytorch python -c "import torch; print(torch.__version__)"   # 컨테이너에서 실행
+docker pull pytorch/pytorch                                              # get an image with PyTorch installed
+docker run -it pytorch/pytorch python -c "import torch; print(torch.__version__)"   # run in a container
 ```
 
 ---

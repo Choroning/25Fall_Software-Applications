@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Assignment-Explanation.md) | [한국어](Assignment-Explanation.ko.md)
 
-> **최종 수정일:** 2026-11-26
+> **최종 수정일:** 2026-11-27
 
 > **과제 유형:** 정답이 없는 보고서 과제
 
@@ -81,18 +81,18 @@
 4쪽 안팎의 보고서에서 ResNet 정리와 태스크 조사의 비중을 비슷하게 두면 다음과 같이 구성할 수 있다.
 
 ```text
-1. ResNet 논문 정리
-   1.1 대상 논문의 서지 정보
-   1.2 배경과 문제 정의 (성능 저하 문제)
-   1.3 제안 방법 (잔차 학습, shortcut 연결, 네트워크 구조)
-   1.4 실험 결과 (ImageNet, CIFAR-10, COCO)
-   1.5 기여
-2. 영상처리 태스크 조사
-   2.1 선정한 태스크와 입력, 출력
-   2.2 활용 예시
-   2.3 선정한 논문의 서지 정보와 인용 수 스크린샷
-   2.4 논문의 기여
-참고 문헌
+1. Summary of the ResNet paper
+   1.1 Bibliographic information of the paper
+   1.2 Background and problem definition (the degradation problem)
+   1.3 Proposed method (residual learning, shortcut connections, network architectures)
+   1.4 Experimental results (ImageNet, CIFAR-10, COCO)
+   1.5 Contributions
+2. Survey of an image processing task
+   2.1 The chosen task and its input and output
+   2.2 Examples of use
+   2.3 Bibliographic information of the chosen paper and a screenshot of its citation count
+   2.4 Contributions of the paper
+References
 ```
 
 논문 정리는 논문의 문장을 옮기는 것이 아니라 **문제, 방법, 근거, 기여**의 흐름으로 재구성하는 것이 핵심이다. 수치는 논문의 표에서 직접 가져오고, 어느 실험 조건(데이터셋, 평가 방식)의 수치인지 함께 적는다.
@@ -419,14 +419,14 @@ C(G) = -\log 4 + \mathrm{KL}\!\left(p_{\text{data}} \,\Big\Vert\, m\right) + \ma
 안쪽 루프에서 $D$를 끝까지 최적화하는 것은 계산량이 크고 유한한 데이터에 과적합되므로, $D$를 $k$단계 갱신하고 $G$를 1단계 갱신하기를 번갈아 반복한다. 이렇게 하면 $G$가 충분히 천천히 변하는 한 $D$가 최적해 근처에 머문다. 논문은 실험에서 가장 저렴한 $k = 1$을 썼고, 갱신에는 모멘텀을 썼다.
 
 ```text
-반복 (학습 반복 횟수만큼):
-    k번 반복:
-        잡음 사전 분포 p_z에서 잡음 미니배치 {z(1), ..., z(m)}를 뽑는다
-        데이터 분포 p_data에서 데이터 미니배치 {x(1), ..., x(m)}를 뽑는다
-        판별자를 다음 확률적 기울기 방향으로 올라가며(ascend) 갱신한다:
+repeat (for the number of training iterations):
+    repeat k times:
+        sample a mini-batch of noise {z(1), ..., z(m)} from the noise prior p_z
+        sample a mini-batch of data {x(1), ..., x(m)} from the data distribution p_data
+        update the discriminator by ascending its stochastic gradient:
             ∇θd (1/m) Σ_i [ log D(x(i)) + log(1 − D(G(z(i)))) ]
-    잡음 미니배치 {z(1), ..., z(m)}를 뽑는다
-    생성자를 다음 확률적 기울기 방향으로 내려가며(descend) 갱신한다:
+    sample a mini-batch of noise {z(1), ..., z(m)}
+    update the generator by descending its stochastic gradient:
         ∇θg (1/m) Σ_i log(1 − D(G(z(i))))
 ```
 

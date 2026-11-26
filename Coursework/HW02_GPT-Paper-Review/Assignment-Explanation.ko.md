@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Assignment-Explanation.md) | [한국어](Assignment-Explanation.ko.md)
 
-> **최종 수정일:** 2026-11-18
+> **최종 수정일:** 2026-11-27
 
 > **과제 유형:** 정답이 없는 보고서 과제
 
@@ -76,16 +76,16 @@ A. Radford, K. Narasimhan, T. Salimans, I. Sutskever의 "Improving Language Unde
 논문의 구성(서론, 관련 연구, 프레임워크, 실험, 분석, 결론)을 따르되, 4쪽 안에서 핵심이 드러나도록 다음과 같이 재구성할 수 있다.
 
 ```text
-1. 대상 논문의 서지 정보
-2. 개요와 배경 (레이블 데이터의 부족, 기존 연구의 한계)
-3. 프레임워크
-   3.1 비지도 사전 학습 (언어 모델링 목적, Transformer 디코더)
-   3.2 지도 미세 조정 (분류 목적, 보조 언어 모델링 목적)
-   3.3 태스크별 입력 변환
-4. 실험 설정 (데이터, 모델 명세, 사전 학습과 미세 조정의 하이퍼파라미터)
-5. 결과와 분석 (주요 수치, 전이한 층 수, 제로샷, 제거 연구)
-6. 결론과 의의
-참고 문헌
+1. Bibliographic information of the paper
+2. Overview and background (scarcity of labeled data, limitations of earlier work)
+3. Framework
+   3.1 Unsupervised pre-training (language modeling objective, Transformer decoder)
+   3.2 Supervised fine-tuning (classification objective, auxiliary language modeling objective)
+   3.3 Task-specific input transformations
+4. Experimental setup (data, model specifications, hyperparameters of pre-training and fine-tuning)
+5. Results and analysis (main numbers, layers transferred, zero-shot, ablations)
+6. Conclusion and significance
+References
 ```
 
 수식은 논문의 식 번호(1)~(5)와 대응시키고, 기호(예: $k$는 문맥 창 크기, $n$은 층 수)를 처음 쓸 때 정의한다. 수치는 어느 데이터셋과 지표의 값인지 함께 적는다.
@@ -234,13 +234,13 @@ L_3(\mathcal{C}) = L_2(\mathcal{C}) + \lambda \cdot L_1(\mathcal{C}) \qquad (5)
 텍스트 분류는 위의 방법으로 바로 미세 조정할 수 있다. 그러나 함의 판단(문장 쌍)이나 질의응답(문서, 질문, 답의 세 쌍)처럼 **구조화된 입력**은 연속 텍스트로 사전 학습한 모델에 그대로 넣을 수 없다. 이전 연구는 전이한 표현 위에 태스크별 구조를 학습했지만, 그러면 태스크별 설계가 다시 많아지고 그 추가 구조에는 전이 학습이 적용되지 않는다. GPT는 구조화된 입력을 순서 있는 하나의 토큰열로 바꾸는 **순회식 접근(traversal-style approach)** 을 쓴다. 모든 변환에는 무작위로 초기화한 시작 토큰 $\langle s \rangle$과 끝 토큰 $\langle e \rangle$을 더한다.
 
 ```text
-분류         ⟨s⟩ 텍스트 ⟨e⟩                          → Transformer → 선형 층
-함의         ⟨s⟩ 전제 $ 가설 ⟨e⟩                      → Transformer → 선형 층
-유사도       ⟨s⟩ 텍스트 1 $ 텍스트 2 ⟨e⟩  → Transformer ─┐
-             ⟨s⟩ 텍스트 2 $ 텍스트 1 ⟨e⟩  → Transformer ─┴→ 원소별 덧셈 → 선형 층
-다지선다     ⟨s⟩ 문맥 $ 답 1 ⟨e⟩          → Transformer → 선형 층 ─┐
-             ⟨s⟩ 문맥 $ 답 2 ⟨e⟩          → Transformer → 선형 층 ─┼→ softmax
-             ⟨s⟩ 문맥 $ 답 3 ⟨e⟩          → Transformer → 선형 층 ─┘
+Classification  ⟨s⟩ text ⟨e⟩                         → Transformer → linear
+Entailment      ⟨s⟩ premise $ hypothesis ⟨e⟩         → Transformer → linear
+Similarity      ⟨s⟩ text 1 $ text 2 ⟨e⟩  → Transformer ─┐
+                ⟨s⟩ text 2 $ text 1 ⟨e⟩  → Transformer ─┴→ element-wise add → linear
+Multiple choice ⟨s⟩ context $ answer 1 ⟨e⟩ → Transformer → linear ─┐
+                ⟨s⟩ context $ answer 2 ⟨e⟩ → Transformer → linear ─┼→ softmax
+                ⟨s⟩ context $ answer 3 ⟨e⟩ → Transformer → linear ─┘
 ```
 
 *그림 3. 태스크별 입력 변환 (`$`는 구분자 토큰, 다지선다의 문맥은 문서와 질문)*

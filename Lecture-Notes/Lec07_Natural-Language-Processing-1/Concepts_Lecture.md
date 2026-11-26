@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-18
+> **Last Updated:** 2026-11-27
 
 > **Learning Objectives:**
 > 1. Explain the definition and difficulties of natural language processing, and distinguish corpus, token, tokenization, morpheme, stop word, stemming, and lemmatization
@@ -96,13 +96,13 @@ In Python, the KoNLPy package bundles several Korean morphological analyzers so 
 
 The following code analyzes the same sentence with the four analyzers. The `pos()` method of each analyzer object takes a sentence and returns a list of `(morpheme, POS tag)` pairs. The sentence means "My first-period class is fun."
 
-```python
+```python wide-ok
 from konlpy.tag import Hannanum, Kkma, Komoran, Okt
 
 text = "나는 1교시 수업이 재밌다."
 
 tokenizer = Hannanum()
-pos = tokenizer.pos(text)  # POS(part of speech): 품사
+pos = tokenizer.pos(text)  # POS (part of speech)
 print("Hannanum:", pos)
 
 tokenizer = Kkma()
@@ -118,7 +118,7 @@ pos = tokenizer.pos(text)
 print("Okt:", pos)
 ```
 
-```text
+```text wide-ok
 Hannanum: [('나', 'N'), ('는', 'J'), ('1교시', 'N'), ('수업', 'N'), ('이', 'J'), ('재밌다', 'N'), ('.', 'S')]
 Kkma: [('나', 'NP'), ('는', 'JX'), ('1', 'NR'), ('교시', 'NNM'), ('수업', 'NNG'), ('이', 'JKS'), ('재밌', 'VA'), ('다', 'EFN'), ('.', 'SF')]
 Komoran: [('나', 'NP'), ('는', 'JX'), ('1', 'SN'), ('교시', 'NNB'), ('수업', 'NNG'), ('이', 'JKS'), ('재밌', 'VA'), ('다', 'EF'), ('.', 'SF')]
@@ -127,7 +127,7 @@ Okt: [('나', 'Noun'), ('는', 'Josa'), ('1', 'Number'), ('교시', 'Noun'), ('�
 
 Analyzing the sentence `"나는 어제 게임을 했다."` ("I played a game yesterday.") with the same code gives the following.
 
-```text
+```text wide-ok
 Hannanum: [('나', 'N'), ('는', 'J'), ('어제', 'N'), ('게임', 'N'), ('을', 'J'), ('하', 'P'), ('었다', 'E'), ('.', 'S')]
 Kkma: [('나', 'NP'), ('는', 'JX'), ('어제', 'NNG'), ('게임', 'NNG'), ('을', 'JKO'), ('하', 'VV'), ('었', 'EPT'), ('다', 'EFN'), ('.', 'SF')]
 Komoran: [('나', 'NP'), ('는', 'JX'), ('어제', 'MAG'), ('게임', 'NNG'), ('을', 'JKO'), ('하', 'VV'), ('았', 'EP'), ('다', 'EF'), ('.', 'SF')]
@@ -309,7 +309,7 @@ Representative embedding techniques are LSA (Latent Semantic Analysis), which co
 
 The following code splits the sentence "1교시 수업은 다른 수업보다 좋다" ("The first-period class is better than other classes") into morphemes and turns each morpheme into a one-hot vector.
 
-```python
+```python wide-ok
 from konlpy.tag import Okt
 import numpy as np
 
@@ -350,7 +350,7 @@ Each part of the code does the following. (The printed labels "형태소 분석 
 - `one_hot_encoding()` creates a zero vector whose length is the vocabulary size, sets only the word's index position to 1, and returns it.
 - The first `for` loop prints each vocabulary word and its one-hot vector, and the second `for` loop converts the sentence's tokens in order into one-hot vectors, forming the whole sentence as an 8×7 matrix.
 
-```text
+```text wide-ok
 형태소 분석 결과: ['1', '교시', '수업', '은', '다른', '수업', '보다', '좋다']
 word to index: {'1': 0, '교시': 1, '수업': 2, '은': 3, '다른': 4, '보다': 5, '좋다': 6}
 
@@ -718,7 +718,7 @@ The upper part of Figure 8 is the input of stock prediction. Each day has 4 feat
 
 The following code is an LSTM classifier that takes input of shape (32, 30, 4) and outputs the probability that each sample is 1. The input here is random, but in practice it holds 32 samples, each with 4-dimensional embeddings of 30 tokens (or 4 stock features over 30 days).
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -754,7 +754,7 @@ output = lstm(torch.randn(32, 30, 4))  # Input Size: (32, 30, 4)
 print(output)
 ```
 
-```text
+```text wide-ok
 연산 전 torch.Size([32, 30, 4])
 최종층 출력 torch.Size([32, 30, 64])
 마지막 hidden unit 출력 torch.Size([32, 64])

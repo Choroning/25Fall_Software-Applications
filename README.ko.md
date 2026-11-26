@@ -62,13 +62,13 @@
 
 ```plaintext
 25Fall_Software-Applications
-├── Lecture-Notes               강의자료 순서의 강의 노트, 실습 노트, 예제 노트북
-├── Coursework                  과제 해설
-├── images                      강의 노트의 그림
-├── Course-Information.ko.md    수업 운영 정보
+├── Lecture-Notes               Lecture notes, lab notes, and example notebooks in lecture deck order
+├── Coursework                  Assignment explanations
+├── images                      Figures in the lecture notes
+├── Course-Information.ko.md    Course operations
 ├── Course-Information.md
-├── LICENSE                     문서 라이선스 (CC BY-NC-SA 4.0)
-├── LICENSE-CODE                코드 라이선스 (PolyForm Noncommercial 1.0.0)
+├── LICENSE                     Documentation license (CC BY-NC-SA 4.0)
+├── LICENSE-CODE                Code license (PolyForm Noncommercial 1.0.0)
 ├── README.ko.md
 └── README.md
 ```

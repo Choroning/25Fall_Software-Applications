@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-18
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. PyTorch로 딥러닝 모델을 구현하는 아홉 단계의 흐름을 설명하고, 각 단계에서 쓰는 데이터셋, 데이터 로더, 모델, 손실 함수, 옵티마이저의 역할을 구분할 수 있다
@@ -190,18 +190,18 @@ import torch
 import torchvision
 import torchvision.transforms as transforms
 
-# 데이터 정규화 설정
+# Set up data normalization
 transform = transforms.Compose(
     [transforms.ToTensor(),
      transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))])
 
-# 데이터셋 작성
+# Create the dataset
 trainset = torchvision.datasets.CIFAR10(root='./data', train=True,
                                         download=True, transform=transform)
 testset = torchvision.datasets.CIFAR10(root='./data', train=False,
                                        download=True, transform=transform)
 
-# 데이터 로더 작성
+# Create the data loader
 trainloader = torch.utils.data.DataLoader(trainset, batch_size=4,
                                           shuffle=True)
 testloader = torch.utils.data.DataLoader(testset, batch_size=4,
@@ -295,26 +295,26 @@ $\mu = 0.9$이면 이전 방향을 90% 유지하면서 새 기울기를 더하�
 **학습.** 학습 루프는 두 겹의 `for` 문이다. 바깥쪽은 전체 데이터셋을 몇 번 반복할지 정하는 **에포크(epoch)** 단위 반복이고, 안쪽은 데이터 로더가 내놓는 미니배치 단위 반복이다.
 
 ```python
-for epoch in range(1):   # 전체 데이터셋을 여러번 반복하기
+for epoch in range(1):   # loop over the whole dataset several times
 
     training_loss = 0.0
     model.train()
     for i, data in enumerate(trainloader):
-        # 입력 받기: 데이터는 [inputs, labels] 형태의 리스트
+        # Get the inputs: the data is a list of the form [inputs, labels]
         inputs, labels = data
 
-        # 파라미터 변화도(.grad)를 0으로 만들기
+        # Zero the parameter gradients (.grad)
         optimizer.zero_grad()
 
-        # 순전파 + 역전파 + 최적화
+        # forward + backward + optimize
         outputs = model(inputs)
-        loss = criterion(outputs, labels) # 손실을 계산
-        loss.backward() # 파라미터들의 에러에 대한 변화도를 계산함
-        optimizer.step() # loss function을 효율적으로 최소화 할 수 있게 파라미터 수정
+        loss = criterion(outputs, labels) # compute the loss
+        loss.backward() # compute the gradients of the error with respect to the parameters
+        optimizer.step() # update the parameters to minimize the loss function efficiently
 
-        # 통계 출력
+        # Print statistics
         training_loss += loss.item()
-        if i % 2000 == 1999:    # 미니배치 2000개 마다 출력
+        if i % 2000 == 1999:    # print every 2000 mini-batches
             print('[%d, %5d] loss: %.3f' %
                   (epoch + 1, i + 1, training_loss / 2000))
             training_loss = 0.0
@@ -335,15 +335,15 @@ val_loss = 0.0
 corrects = 0
 model.eval()
 for i, data in tqdm(enumerate(testloader)):
-    # 입력 받기: 데이터는 [inputs, labels] 형태의 리스트
+    # Get the inputs: the data is a list of the form [inputs, labels]
     inputs, labels = data
 
-    # 순전파
+    # forward pass
     outputs = model(inputs)
-    loss = criterion(outputs, labels) # 손실을 계산
-    _, preds = torch.max(outputs, 1)  # 라벨을 예측
+    loss = criterion(outputs, labels) # compute the loss
+    _, preds = torch.max(outputs, 1)  # predict the labels
 
-    # 통계 출력
+    # Print statistics
     val_loss += loss.item()
     corrects += torch.sum(preds == labels.data)
 
@@ -366,15 +366,15 @@ print('val Loss: {:.4f} val Acc: {:.4f}'.format(val_loss, val_acc))
 
 **추론(inference)** 은 학습으로 만든 모델을 새로운 입력에 적용해 결과를 내는 단계이다. 새 이미지에도 학습 때와 같은 전처리를 해야 한다.
 
-```python
+```python wide-ok
 from PIL import Image
 
-# test 이미지 불러오기
+# Load a test image
 image_file_path = 'data/goldenretriever-3724972_640.jpg'
-img_origin = Image.open(image_file_path)  # [높이][너비][색RGB]
+img_origin = Image.open(image_file_path)  # [height][width][color RGB]
 print('원본 크기:', np.shape(img_origin))
 
-# 데이터 전처리
+# Preprocess the data
 img = img_origin.resize((32, 32))
 print('resize 크기:', np.shape(img))
 input = transform(img)
@@ -383,13 +383,13 @@ print()
 
 # inference
 model.eval()
-output = model(input) # 모델에 입력 넣기
+output = model(input) # feed the input to the model
 print(output)
-_, preds = torch.max(output, 1)  # 라벨을 예측
+_, preds = torch.max(output, 1)  # predict the labels
 print(classes)
 
 print(preds)
-# 결과 시각화
+# Visualize the result
 plt.imshow(img_origin)
 plt.show()
 print('예측 class:', classes[preds[0]])

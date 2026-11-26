@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-18
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 딥러닝 모델 경량화가 필요한 이유와 AI 엣지 컴퓨팅의 장점을 설명할 수 있다
@@ -131,10 +131,10 @@ r \approx S\,(q - Z), \qquad q = \mathrm{round}\left(\frac{r}{S}\right) + Z
 ```python
 import numpy as np
 
-w = np.array([-1.234, 0.456, 2.54], dtype=np.float32)   # FP32 가중치
-s = np.abs(w).max() / 127                                # 스케일: 가장 큰 절댓값을 127에 대응
-q = np.clip(np.round(w / s), -127, 127).astype(np.int8)  # INT8로 양자화
-w_hat = q.astype(np.float32) * s                         # 역양자화(근삿값 복원)
+w = np.array([-1.234, 0.456, 2.54], dtype=np.float32)   # FP32 weights
+s = np.abs(w).max() / 127                                # scale: map the largest absolute value to 127
+q = np.clip(np.round(w / s), -127, 127).astype(np.int8)  # quantize to INT8
+w_hat = q.astype(np.float32) * s                         # dequantize (restore an approximation)
 
 print(round(float(s), 4), q, w_hat.round(3), np.abs(w - w_hat).max().round(4))
 ```
@@ -295,15 +295,15 @@ import torch.nn as nn
 class Fire(nn.Module):
     def __init__(self, in_ch, s1x1, e1x1, e3x3):
         super().__init__()
-        self.squeeze = nn.Conv2d(in_ch, s1x1, kernel_size=1)                 # 채널 축소
-        self.expand1x1 = nn.Conv2d(s1x1, e1x1, kernel_size=1)               # 1x1 확장
-        self.expand3x3 = nn.Conv2d(s1x1, e3x3, kernel_size=3, padding=1)    # 3x3 확장
+        self.squeeze = nn.Conv2d(in_ch, s1x1, kernel_size=1)                 # reduce channels
+        self.expand1x1 = nn.Conv2d(s1x1, e1x1, kernel_size=1)               # 1x1 expand
+        self.expand3x3 = nn.Conv2d(s1x1, e3x3, kernel_size=3, padding=1)    # 3x3 expand
         self.relu = nn.ReLU(inplace=True)
 
     def forward(self, x):
         x = self.relu(self.squeeze(x))
         return torch.cat([self.relu(self.expand1x1(x)),
-                          self.relu(self.expand3x3(x))], dim=1)             # 채널 방향으로 이어 붙임
+                          self.relu(self.expand3x3(x))], dim=1)             # concatenate along channels
 
 fire2 = Fire(in_ch=96, s1x1=16, e1x1=64, e3x3=64)
 x = torch.randn(1, 96, 55, 55)
@@ -487,8 +487,8 @@ def n_params(m):
 
 M, N = 512, 512
 standard = nn.Conv2d(M, N, kernel_size=3, padding=1, bias=False)
-depthwise = nn.Conv2d(M, M, kernel_size=3, padding=1, groups=M, bias=False)  # 채널마다 따로
-pointwise = nn.Conv2d(M, N, kernel_size=1, bias=False)                      # 1x1로 채널 결합
+depthwise = nn.Conv2d(M, M, kernel_size=3, padding=1, groups=M, bias=False)  # each channel separately
+pointwise = nn.Conv2d(M, N, kernel_size=1, bias=False)                      # combine channels with 1x1
 
 print(n_params(standard), n_params(depthwise), n_params(pointwise),
       n_params(depthwise) + n_params(pointwise))
@@ -638,11 +638,11 @@ import torch
 
 def channel_shuffle(x, groups):
     n, c, h, w = x.shape
-    x = x.view(n, groups, c // groups, h, w)   # (그룹, 그룹당 채널)로 나눈다
-    x = x.transpose(1, 2).contiguous()         # 두 축을 바꾼다
-    return x.view(n, c, h, w)                  # 다시 한 줄로 편다
+    x = x.view(n, groups, c // groups, h, w)   # split into (groups, channels per group)
+    x = x.transpose(1, 2).contiguous()         # swap the two axes
+    return x.view(n, c, h, w)                  # flatten back into one row
 
-x = torch.arange(9).float().view(1, 9, 1, 1)   # 채널 번호 0~8을 값으로 가진 텐서
+x = torch.arange(9).float().view(1, 9, 1, 1)   # a tensor whose values are channel numbers 0-8
 print(channel_shuffle(x, groups=3).flatten().int().tolist())
 ```
 

@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-18
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. 자연어 처리의 정의와 어려움을 설명하고, 코퍼스, 토큰, 토큰화, 형태소, 불용어, 어간 추출, 표제어 추출을 구분할 수 있다
@@ -96,13 +96,13 @@ Python에서는 KoNLPy 패키지가 여러 한국어 형태소 분석기를 같�
 
 다음 코드는 같은 문장을 네 분석기로 분석한다. 각 분석기 객체의 `pos()` 메서드는 문장을 받아 `(형태소, 품사 태그)` 쌍의 리스트를 반환한다.
 
-```python
+```python wide-ok
 from konlpy.tag import Hannanum, Kkma, Komoran, Okt
 
 text = "나는 1교시 수업이 재밌다."
 
 tokenizer = Hannanum()
-pos = tokenizer.pos(text)  # POS(part of speech): 품사
+pos = tokenizer.pos(text)  # POS (part of speech)
 print("Hannanum:", pos)
 
 tokenizer = Kkma()
@@ -118,7 +118,7 @@ pos = tokenizer.pos(text)
 print("Okt:", pos)
 ```
 
-```text
+```text wide-ok
 Hannanum: [('나', 'N'), ('는', 'J'), ('1교시', 'N'), ('수업', 'N'), ('이', 'J'), ('재밌다', 'N'), ('.', 'S')]
 Kkma: [('나', 'NP'), ('는', 'JX'), ('1', 'NR'), ('교시', 'NNM'), ('수업', 'NNG'), ('이', 'JKS'), ('재밌', 'VA'), ('다', 'EFN'), ('.', 'SF')]
 Komoran: [('나', 'NP'), ('는', 'JX'), ('1', 'SN'), ('교시', 'NNB'), ('수업', 'NNG'), ('이', 'JKS'), ('재밌', 'VA'), ('다', 'EF'), ('.', 'SF')]
@@ -127,7 +127,7 @@ Okt: [('나', 'Noun'), ('는', 'Josa'), ('1', 'Number'), ('교시', 'Noun'), ('�
 
 문장 `"나는 어제 게임을 했다."`를 같은 코드로 분석하면 다음과 같다.
 
-```text
+```text wide-ok
 Hannanum: [('나', 'N'), ('는', 'J'), ('어제', 'N'), ('게임', 'N'), ('을', 'J'), ('하', 'P'), ('었다', 'E'), ('.', 'S')]
 Kkma: [('나', 'NP'), ('는', 'JX'), ('어제', 'NNG'), ('게임', 'NNG'), ('을', 'JKO'), ('하', 'VV'), ('었', 'EPT'), ('다', 'EFN'), ('.', 'SF')]
 Komoran: [('나', 'NP'), ('는', 'JX'), ('어제', 'MAG'), ('게임', 'NNG'), ('을', 'JKO'), ('하', 'VV'), ('았', 'EP'), ('다', 'EF'), ('.', 'SF')]
@@ -168,7 +168,7 @@ Okt: [('나', 'Noun'), ('는', 'Josa'), ('어제', 'Noun'), ('게임', 'Noun'), 
 import nltk
 from nltk.corpus import stopwords
 
-nltk.download('stopwords', quiet=True)            # 불용어 목록을 처음 한 번 내려받는다
+nltk.download('stopwords', quiet=True)            # download the stop word list once
 print(stopwords.words('english')[:10])
 
 stop = set(stopwords.words('english'))
@@ -201,7 +201,7 @@ porter, lancaster = PorterStemmer(), LancasterStemmer()
 print([porter.stem(w) for w in words])
 print([lancaster.stem(w) for w in words])
 
-lemmatizer = WordNetLemmatizer()                  # nltk.download('wordnet')이 먼저 필요하다
+lemmatizer = WordNetLemmatizer()                  # requires nltk.download('wordnet') first
 print([lemmatizer.lemmatize(w, pos='v') for w in ['am', 'are', 'is']])
 print(lemmatizer.lemmatize('flies'))
 ```
@@ -309,7 +309,7 @@ graph LR
 
 다음 코드는 문장 "1교시 수업은 다른 수업보다 좋다"를 형태소로 나눈 뒤 각 형태소를 원-핫 벡터로 바꾼다.
 
-```python
+```python wide-ok
 from konlpy.tag import Okt
 import numpy as np
 
@@ -350,7 +350,7 @@ print(np.array(word_list))  # full sentence one-hot encoding
 - `one_hot_encoding()`은 길이가 어휘 수인 0 벡터를 만든 뒤 단어의 인덱스 위치만 1로 바꾸어 반환한다.
 - 첫 번째 `for` 문은 어휘의 각 단어와 그 원-핫 벡터를 출력하고, 두 번째 `for` 문은 문장의 토큰을 순서대로 원-핫 벡터로 바꾸어 문장 전체를 8×7 행렬로 만든다.
 
-```text
+```text wide-ok
 형태소 분석 결과: ['1', '교시', '수업', '은', '다른', '수업', '보다', '좋다']
 word to index: {'1': 0, '교시': 1, '수업': 2, '은': 3, '다른': 4, '보다': 5, '좋다': 6}
 
@@ -464,11 +464,11 @@ docs = ["The quick brown fox jumped over the lazy dog",
         "The brown dog is quick and the fox is brown"]
 vocab = ["quick", "brown", "fox", "jumped", "over", "the", "lazy", "dog", "is", "and"]
 
-tokens = [d.lower().split() for d in docs]          # 소문자로 바꾸고 공백으로 토큰화한다
+tokens = [d.lower().split() for d in docs]          # lowercase, then tokenize on white spaces
 tf = np.array([[t.count(w) for w in vocab] for t in tokens])
-df = (tf > 0).sum(axis=0)                            # 단어를 포함하는 문서의 수
-idf = np.log10(len(docs) / df)                       # 밑이 10인 로그
-tfidf = tf * idf                                     # 브로드캐스팅으로 열마다 IDF를 곱한다
+df = (tf > 0).sum(axis=0)                            # number of documents containing each word
+idf = np.log10(len(docs) / df)                       # base-10 logarithm
+tfidf = tf * idf                                     # broadcasting multiplies each column by its IDF
 
 np.set_printoptions(precision=3, suppress=True)
 print("TF\n", tf)
@@ -646,9 +646,9 @@ FastText는 각 단어를 문자 **n-gram**(연속한 $n$개 문자의 조각)�
 
 ```python
 def char_ngrams(word, n=3):
-    w = "<" + word + ">"                                # 시작과 끝 기호를 붙인다
-    grams = [w[i:i + n] for i in range(len(w) - n + 1)] # 길이 n의 조각을 한 글자씩 밀며 자른다
-    return grams + [w]                                  # 단어 전체도 하나의 단위로 추가한다
+    w = "<" + word + ">"                                # add the start and end symbols
+    grams = [w[i:i + n] for i in range(len(w) - n + 1)] # cut length-n pieces, sliding one character
+    return grams + [w]                                  # also add the whole word as one unit
 
 print(char_ngrams("apple"))
 print(char_ngrams("birthday"))
@@ -718,7 +718,7 @@ print(char_ngrams("birthday"))
 
 다음 코드는 (32, 30, 4) 크기의 입력을 받아 각 표본이 1일 확률을 출력하는 LSTM 분류기이다. 입력은 무작위 값이지만, 실제로는 30개 토큰의 4차원 임베딩(또는 30일의 주가 특성 4개) 32개 표본이 들어간다.
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -733,7 +733,7 @@ class LSTM1(nn.Module):
                             batch_first=True
                             )
         self.sigmoid = torch.nn.Sigmoid()
-        self.fc = nn.Linear(64*1, 1)  # (hidden_size * bidirectional(True->2), 원하는 output 크기)
+        self.fc = nn.Linear(64*1, 1)  # (hidden_size * bidirectional(True->2), desired output size)
 
     def forward(self, x):
         h_0 = torch.zeros(1*1, 32, 64)  # (bidirectional(True->2)*num_layers, batch, hidden_size)
@@ -754,7 +754,7 @@ output = lstm(torch.randn(32, 30, 4))  # Input Size: (32, 30, 4)
 print(output)
 ```
 
-```text
+```text wide-ok
 연산 전 torch.Size([32, 30, 4])
 최종층 출력 torch.Size([32, 30, 64])
 마지막 hidden unit 출력 torch.Size([32, 64])

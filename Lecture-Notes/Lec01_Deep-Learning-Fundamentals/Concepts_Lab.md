@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lab.md) | [한국어](Concepts_Lab.ko.md)
 
-> **Last Updated:** 2026-11-19
+> **Last Updated:** 2026-11-27
 
 > **Learning Objectives:**
 > 1. Prepare the lab notebook and data on Colab and on a local computer, and explain the difference between a Google Drive path and a relative path
@@ -428,7 +428,7 @@ The last layer of the model has no softmax, so the output is logits, not probabi
 
 ### 7.1 Prediction Code
 
-```python
+```python wide-ok
 # read the ILSVRC label information into a dictionary
 ILSVRC_class_index = json.load(open('data/imagenet_class_index.json', 'r'))
 
@@ -460,7 +460,7 @@ print(f"입력 화상의 예측 결과: {result} (index: {max_index})")
 
 The output is as follows (most of the 1,000 logits are omitted). The Korean text in the last line means "prediction for the input image".
 
-```text
+```text wide-ok
 tensor([[-1.5478e+00, -1.0093e+00, -2.8853e+00, -3.0570e+00, -3.2550e+00,
          ...
          -3.4034e-01,  2.6514e-01, -8.0120e-01,  4.8085e+00,  2.1334e+00]],

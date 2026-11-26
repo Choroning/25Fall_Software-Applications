@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lab.md) | [한국어](Concepts_Lab.ko.md)
 
-> **최종 수정일:** 2026-11-19
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. Colab과 로컬 컴퓨터에서 실습 노트북과 데이터를 준비하고, Google Drive 경로와 상대 경로의 차이를 설명할 수 있다
@@ -66,11 +66,11 @@ graph LR
 
 ```text
 Lec01_Deep-Learning-Fundamentals/
-├── Example_Load-VGG.ipynb               실습 노트북
+├── Example_Load-VGG.ipynb               lab notebook
 └── data/
-    ├── goldenretriever-3724972_640.jpg  분류할 골든 리트리버 사진 (640×426)
-    ├── imagenet_class_index.json        ImageNet 1,000개 클래스의 인덱스와 이름
-    └── white_rabbit.png                 추가로 분류해 볼 흰 토끼 사진 (707×560)
+    ├── goldenretriever-3724972_640.jpg  golden retriever photo to classify (640×426)
+    ├── imagenet_class_index.json        indices and names of the 1,000 ImageNet classes
+    └── white_rabbit.png                 additional white rabbit photo to classify (707×560)
 ```
 
 노트북은 파일을 `data/goldenretriever-3724972_640.jpg`처럼 **상대 경로**로 연다. 상대 경로는 현재 작업 디렉토리를 기준으로 해석되므로, 노트북을 실행하는 디렉토리 아래에 `data/` 폴더가 있어야 한다. 반대로 `/content/drive/MyDrive/...`처럼 루트(`/`)부터 적는 **절대 경로**는 특정 컴퓨터의 폴더 구조에 묶여 다른 환경에서는 동작하지 않는다.
@@ -90,7 +90,7 @@ Lec01_Deep-Learning-Fundamentals/
 ## 2. 패키지 가져오기와 버전 확인
 
 ```python
-# 패키지 import
+# import packages
 import numpy as np
 import json
 from PIL import Image
@@ -115,7 +115,7 @@ from torchvision import models, transforms
 *표 1. 패키지를 가져오는 셀의 각 줄이 하는 일*
 
 ```python
-# PyTorch 버전 확인
+# check the PyTorch version
 print("PyTorch Version: ",torch.__version__)
 print("Torchvision Version: ",torchvision.__version__)
 ```
@@ -128,7 +128,7 @@ Torchvision Version:  0.20.1+cu124
 `+cu124`는 CUDA 12.4용으로 빌드된 GPU 버전이라는 뜻이다. 실행 환경에 따라 버전 번호는 달라질 수 있다. 다음 셀은 Google Drive를 연결하며(1.3절), 실행하면 `Mounted at /content/drive`가 출력된다.
 
 ```python
-# 구글 드라이브 연동
+# connect Google Drive
 from google.colab import drive
 drive.mount('/content/drive')
 ```
@@ -142,15 +142,15 @@ drive.mount('/content/drive')
 ### 3.1 모델 생성과 평가 모드
 
 ```python
-# 학습된 VGG-16 모델을 읽기
-# 처음 실행할 때에는 학습된 파라미터를 다운로드하므로 실행에 시간이 걸립니다
+# load the pretrained VGG-16 model
+# the first run downloads the pretrained parameters, so it takes time
 
-# VGG-16 모델의 인스턴스를 생성
-use_pretrained = True  # 학습된 파라미터를 사용
+# create an instance of the VGG-16 model
+use_pretrained = True  # use the pretrained parameters
 net = models.vgg16(pretrained=use_pretrained)
-net.eval()  # 추론 모드(평가 모드)로 설정
+net.eval()  # set to inference mode (evaluation mode)
 
-# 모델의 네트워크 구성을 출력
+# print the network structure of the model
 print(net)
 ```
 
@@ -172,7 +172,7 @@ torchvision 0.13부터 `pretrained` 인자 대신 어떤 가중치를 쓸지 이
 ```python
 from torchvision.models import VGG16_Weights
 
-net = models.vgg16(weights=VGG16_Weights.IMAGENET1K_V1)  # pretrained=True와 같은 가중치
+net = models.vgg16(weights=VGG16_Weights.IMAGENET1K_V1)  # same weights as pretrained=True
 net.eval()
 ```
 
@@ -240,27 +240,27 @@ $512 \times 7 \times 7 = 25088$이 첫 완전 연결 층의 `in_features=25088`�
 학습된 모델은 학습할 때와 같은 형식의 입력을 받아야 제대로 동작한다. VGG-16은 $224 \times 224$ 크기로 자르고 ImageNet의 평균과 표준편차로 정규화한 이미지로 학습되었으므로, 새 이미지도 같은 방식으로 바꾼다.
 
 ```python
-# 입력 이미지의 전처리 클래스
+# preprocessing class for the input image
 class BaseTransform():
     """
-    화상의 크기를 리사이즈하고 색상을 표준화한다.
+    Resizes the image and standardizes its colors.
 
     Attributes
     ----------
     resize : int
-        리사이즈 대상 이미지의 크기.
+        Target size of the resized image.
     mean : (R, G, B)
-        각 색상 채널의 평균 값.
+        Mean of each color channel.
     std : (R, G, B)
-        각 색상 채널의 표준 편차.
+        Standard deviation of each color channel.
     """
 
     def __init__(self, resize, mean, std):
         self.base_transform = transforms.Compose([
-            transforms.Resize(resize),  # 짧은 변의 길이가 resize의 크기가 된다
-            transforms.CenterCrop(resize),  # 이미지 중앙을 resize × resize으로 자르기
-            transforms.ToTensor(),  # Torch 텐서로 변환
-            transforms.Normalize(mean, std)  # 색상 정보의 표준화
+            transforms.Resize(resize),  # the shorter side becomes resize long
+            transforms.CenterCrop(resize),  # crop the center to resize × resize
+            transforms.ToTensor(),  # convert to a Torch tensor
+            transforms.Normalize(mean, std)  # standardize the color values
         ])
 
     def __call__(self, img):
@@ -305,24 +305,24 @@ class BaseTransform():
 ### 4.3 전처리 결과 확인
 
 ```python
-# 이미지 전처리 동작 확인
+# check how image preprocessing works
 
-# 1. 화상 읽기
+# 1. read the image
 image_file_path = 'data/goldenretriever-3724972_640.jpg'
-img = Image.open(image_file_path)  # [높이][너비][색RGB]
+img = Image.open(image_file_path)  # [height][width][color RGB]
 
-# 2. 원본 화상 표시
+# 2. show the original image
 plt.imshow(img)
 plt.show()
 
-# 3. 화상 전처리 및 처리된 이미지의 표시
+# 3. preprocess the image and show the processed image
 resize = 224
 mean = (0.485, 0.456, 0.406)
 std = (0.229, 0.224, 0.225)
 transform = BaseTransform(resize, mean, std)
 img_transformed = transform(img)  # torch.Size([3, 224, 224])
 
-# (색상, 높이, 너비)을(높이, 너비, 색상)으로 변환하고 0-1로 값을 제한하여 표시
+# convert (color, height, width) to (height, width, color), clip the values to 0-1, and show
 img_transformed = img_transformed.numpy().transpose((1, 2, 0))
 img_transformed = np.clip(img_transformed, 0, 1)
 plt.imshow(img_transformed)
@@ -351,7 +351,7 @@ plt.show()
 ## 5. ImageNet 클래스 인덱스
 
 ```python
-# ILSVRC 라벨 정보를 읽어 사전형 변수를 생성합니다
+# read the ILSVRC label information into a dictionary
 ILSVRC_class_index = json.load(open('data/imagenet_class_index.json', 'r'))
 ILSVRC_class_index
 ```
@@ -379,15 +379,15 @@ ILSVRC_class_index
 ## 6. 출력을 라벨로 바꾸는 후처리 클래스
 
 ```python
-# 출력 결과에서 라벨을 예측하는 후처리 클래스
+# postprocessing class that predicts a label from the output
 class ILSVRCPredictor():
     """
-    ILSVRC 데이터에 대한 모델의 출력에서 라벨을 구한다.
+    Obtains a label from the model's output for ILSVRC data.
 
     Attributes
     ----------
     class_index : dictionary
-            클래스 index와 라벨명을 대응시킨 사전형 변수.
+            Dictionary mapping class indices to label names.
     """
 
     def __init__(self, class_index):
@@ -395,17 +395,17 @@ class ILSVRCPredictor():
 
     def predict_max(self, out):
         """
-        최대 확률의 ILSVRC 라벨명을 가져옵니다.
+        Gets the ILSVRC label name with the highest probability.
 
         Parameters
         ----------
         out : torch.Size([1, 1000])
-            Net에서의 출력.
+            Output of the network.
 
         Returns
         -------
         predicted_label_name : str
-            가장 예측 확률이 높은 라벨명
+            Label name with the highest predicted probability
         """
         maxid = np.argmax(out.detach().numpy())
         predicted_label_name = self.class_index[str(maxid)][1]
@@ -418,7 +418,7 @@ class ILSVRCPredictor():
 - `np.argmax(...)`는 배열에서 가장 큰 값의 위치(인덱스)를 돌려준다. 크기 `[1, 1000]`인 배열은 펼쳐서 보므로 0\~999 중 하나가 나온다.
 - `self.class_index[str(maxid)][1]`은 인덱스를 문자열로 바꾸어 딕셔너리의 키로 쓰고, `[WordNet ID, 라벨 이름]` 중 두 번째 원소인 라벨 이름을 꺼낸다.
 
-모델의 마지막 층에는 소프트맥스가 없으므로 출력은 확률이 아닌 로짓이다. 그러나 소프트맥스는 크기 순서를 바꾸지 않으므로(1강 3.3절) 로짓이 가장 큰 클래스가 곧 확률이 가장 큰 클래스이다. 그래서 함수 이름과 설명에는 "최대 확률"이라고 적혀 있다.
+모델의 마지막 층에는 소프트맥스가 없으므로 출력은 확률이 아닌 로짓이다. 그러나 소프트맥스는 크기 순서를 바꾸지 않으므로(1강 3.3절) 로짓이 가장 큰 클래스가 곧 확률이 가장 큰 클래스이다. 그래서 함수 이름은 `predict_max`이고 설명에는 "highest probability"라고 적혀 있다.
 
 ---
 
@@ -428,29 +428,29 @@ class ILSVRCPredictor():
 
 ### 7.1 예측 코드
 
-```python
-# ILSVRC 라벨 정보를 읽어 사전형 변수를 생성
+```python wide-ok
+# read the ILSVRC label information into a dictionary
 ILSVRC_class_index = json.load(open('data/imagenet_class_index.json', 'r'))
 
-# ILSVRCPredictor 인스턴스 생성
+# create an ILSVRCPredictor instance
 predictor = ILSVRCPredictor(ILSVRC_class_index)
 
-# 입력 화상 읽기
+# read the input image
 image_file_path = 'data/goldenretriever-3724972_640.jpg'
-img = Image.open(image_file_path)  # [높이][너비][색RGB]
+img = Image.open(image_file_path)  # [height][width][color RGB]
 
-# 전처리 후, 배치 크기의 차원을 추가
-transform = BaseTransform(resize, mean, std)  # 전처리 클래스 작성
+# after preprocessing, add the batch-size dimension
+transform = BaseTransform(resize, mean, std)  # create the preprocessing object
 img_transformed = transform(img)  # torch.Size([3, 224, 224])
 inputs = img_transformed.unsqueeze_(0)  # torch.Size([1, 3, 224, 224])
 
-# 모델에 입력하고, 모델 출력을 라벨로 변환
+# feed the model and convert its output to a label
 out = net(inputs)  # torch.Size([1, 1000])
 print(out)
-max_index = out.argmax(dim=1).item()  # max값을 가지는 수의 index 반환
+max_index = out.argmax(dim=1).item()  # return the index of the maximum value
 result = predictor.predict_max(out)
 
-# 예측 결과와 최대값 인덱스를 출력
+# print the prediction and the index of the maximum
 print(f"입력 화상의 예측 결과: {result} (index: {max_index})")
 ```
 
@@ -460,7 +460,7 @@ print(f"입력 화상의 예측 결과: {result} (index: {max_index})")
 
 출력은 다음과 같다(1,000개의 로짓 대부분을 생략했다).
 
-```text
+```text wide-ok
 tensor([[-1.5478e+00, -1.0093e+00, -2.8853e+00, -3.0570e+00, -3.2550e+00,
          ...
          -3.4034e-01,  2.6514e-01, -8.0120e-01,  4.8085e+00,  2.1334e+00]],
@@ -477,11 +477,11 @@ tensor([[-1.5478e+00, -1.0093e+00, -2.8853e+00, -3.0570e+00, -3.2550e+00,
 예측만 할 때는 기울기가 필요 없으므로 `torch.no_grad()` 안에서 순전파하면 연산 기록을 남기지 않아 메모리와 시간을 아낄 수 있다. 또한 로짓에 소프트맥스를 적용하면 클래스별 확률을 얻고, `torch.topk`로 확률이 큰 상위 몇 개 클래스를 볼 수 있다. 다음 코드는 노트북의 예측 코드 뒤에 이어서 실행할 수 있다.
 
 ```python
-with torch.no_grad():                         # 기울기 기록 없이 순전파
-    out = net(inputs)                         # [1, 1000] 로짓
+with torch.no_grad():                         # forward pass without recording gradients
+    out = net(inputs)                         # [1, 1000] logits
 
-probs = torch.softmax(out, dim=1)             # 클래스 축으로 소프트맥스: 합이 1인 확률
-top5 = torch.topk(probs, 5, dim=1)            # 확률이 큰 5개의 값과 인덱스
+probs = torch.softmax(out, dim=1)             # softmax over the class axis: probabilities summing to 1
+top5 = torch.topk(probs, 5, dim=1)            # the 5 largest probabilities and their indices
 for p, i in zip(top5.values[0], top5.indices[0]):
     print(f"{ILSVRC_class_index[str(i.item())][1]}: {p.item():.4f}")
 ```

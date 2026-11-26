@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-26
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. VGGNet과 ResNet의 기여를 정리하고, 3×3 필터를 쌓는 설계가 파라미터 수와 수용 영역에 주는 효과를 계산할 수 있다
@@ -185,12 +185,12 @@ import torch.nn as nn
 import torch.optim as optim
 import torchvision.models as models
 
-model = models.resnet18(weights="IMAGENET1K_V1")       # ImageNet으로 사전 학습한 ResNet-18
-for p in model.parameters():                           # 모든 층을 고정
+model = models.resnet18(weights="IMAGENET1K_V1")       # ResNet-18 pretrained on ImageNet
+for p in model.parameters():                           # freeze all layers
     p.requires_grad = False
-model.fc = nn.Linear(model.fc.in_features, 2)          # 새 분류기: 512 -> 2 클래스
+model.fc = nn.Linear(model.fc.in_features, 2)          # new classifier: 512 -> 2 classes
 
-# 미세 조정할 때는 마지막 잔차 단계도 학습하도록 고정을 푼다
+# for fine-tuning, unfreeze the last residual stage as well
 # for p in model.layer4.parameters():
 #     p.requires_grad = True
 
@@ -239,9 +239,9 @@ optimizer = optim.SGD(filter(lambda p: p.requires_grad, model.parameters()),
 import torchvision.transforms as transforms
 
 train_transform = transforms.Compose([
-    transforms.RandomResizedCrop(224),                      # 무작위 영역을 잘라 224×224로 조정
-    transforms.RandomHorizontalFlip(),                      # 50% 확률로 좌우 반전
-    transforms.ColorJitter(brightness=0.2, contrast=0.2),   # 밝기와 대비를 ±20% 범위에서 변경
+    transforms.RandomResizedCrop(224),                      # crop a random region and resize to 224×224
+    transforms.RandomHorizontalFlip(),                      # flip horizontally with probability 50%
+    transforms.ColorJitter(brightness=0.2, contrast=0.2),   # vary brightness and contrast within ±20%
     transforms.ToTensor(),
     transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
 ])

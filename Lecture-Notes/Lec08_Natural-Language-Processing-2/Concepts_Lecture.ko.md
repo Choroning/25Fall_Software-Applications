@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-19
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. seq2seq 인코더-디코더 구조와 고정 크기 컨텍스트 벡터의 한계를 설명하고, 어텐션이 이를 해결하는 원리를 설명할 수 있다
@@ -241,11 +241,11 @@ W_Q = np.array([[1, 0], [0, 1], [1, 0], [0, 1]])
 W_K = np.array([[1, 0], [0, 1], [1, 0], [0, 0]])
 W_V = np.array([[1, 0], [0, 1], [0, 1], [1, 0]])
 
-Q, K, V = X @ W_Q, X @ W_K, X @ W_V            # (4, 2) 행렬 세 개
+Q, K, V = X @ W_Q, X @ W_K, X @ W_V            # three (4, 2) matrices
 d_k = K.shape[1]
-scores = Q @ K.T / np.sqrt(d_k)                 # (4, 4) 스케일드 점수
-weights = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)  # 행마다 softmax
-out = weights @ V                               # (4, 2) 어텐션 값
+scores = Q @ K.T / np.sqrt(d_k)                 # (4, 4) scaled scores
+weights = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)  # softmax per row
+out = weights @ V                               # (4, 2) attention values
 
 np.set_printoptions(precision=3, suppress=True)
 print(weights)
@@ -469,12 +469,12 @@ $d_{\text{model}} = 4$인 작은 예를 계산하면, $i = 0$인 쌍은 $\omega_
 import numpy as np
 
 def positional_encoding(max_len, d_model):
-    pos = np.arange(max_len)[:, None]                  # (max_len, 1) 위치 번호
-    i = np.arange(d_model // 2)[None, :]               # (1, d_model/2) 차원 쌍의 번호
+    pos = np.arange(max_len)[:, None]                  # (max_len, 1) position numbers
+    i = np.arange(d_model // 2)[None, :]               # (1, d_model/2) dimension pair numbers
     angle = pos / np.power(10000, 2 * i / d_model)     # pos / 10000^(2i/d_model)
     pe = np.zeros((max_len, d_model))
-    pe[:, 0::2] = np.sin(angle)                        # 짝수 차원에 sin
-    pe[:, 1::2] = np.cos(angle)                        # 홀수 차원에 cos
+    pe[:, 0::2] = np.sin(angle)                        # sin in even dimensions
+    pe[:, 1::2] = np.cos(angle)                        # cos in odd dimensions
     return pe
 
 pe = positional_encoding(100, 512)
@@ -499,11 +499,11 @@ Transformer는 seq2seq와 마찬가지로 교사 강요를 사용하여 훈련�
 구체적으로는 어텐션 스코어 행렬에서 각 쿼리보다 뒤에 있는 키의 칸을 $-\infty$(구현에서는 매우 큰 음수)로 바꾼 뒤 softmax를 적용한다. $e^{-\infty} = 0$이므로 가린 칸의 가중치는 0이 된다. 다음은 프랑스어 문장 `<sos> je suis étudiant`의 어텐션 스코어 행렬에서 가려지는 칸(■)을 나타낸 것이다.
 
 ```text
-              키:  <sos>   je    suis  étudiant
-쿼리 <sos>          □      ■      ■      ■
-쿼리 je             □      □      ■      ■
-쿼리 suis           □      □      □      ■
-쿼리 étudiant       □      □      □      □
+              keys: <sos>   je    suis  étudiant
+query <sos>          □      ■      ■      ■
+query je             □      □      ■      ■
+query suis           □      □      □      ■
+query étudiant       □      □      □      □
 ```
 
 *그림 15. 디코더의 어텐션 스코어 행렬에서 미래 위치를 가리는 마스크(■는 $`-\infty`$로 가리는 칸)*

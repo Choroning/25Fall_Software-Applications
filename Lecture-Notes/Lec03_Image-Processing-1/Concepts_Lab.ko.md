@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lab.md) | [한국어](Concepts_Lab.ko.md)
 
-> **최종 수정일:** 2026-11-04
+> **최종 수정일:** 2026-11-27
 
 > **학습 목표:**
 > 1. torchvision으로 CIFAR-10 데이터셋과 데이터 로더를 만들고, 정규화된 이미지를 되돌려 화면에 표시할 수 있다
@@ -66,18 +66,18 @@ import torch
 import torchvision
 import torchvision.transforms as transforms
 
-# 데이터 정규화 설정
+# Set up data normalization
 transform = transforms.Compose(
     [transforms.ToTensor(),
      transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))])
 
-# 데이터셋 작성
+# Create the dataset
 trainset = torchvision.datasets.CIFAR10(root='./data', train=True,
                                         download=True, transform=transform)
 testset = torchvision.datasets.CIFAR10(root='./data', train=False,
                                        download=True, transform=transform)
 
-# 데이터 로더 작성
+# Create the data loader
 trainloader = torch.utils.data.DataLoader(trainset, batch_size=4,
                                           shuffle=True)
 testloader = torch.utils.data.DataLoader(testset, batch_size=4,
@@ -118,7 +118,7 @@ Colab에서 사용자의 Google Drive를 `/content/drive` 경로에 연결하는
 import matplotlib.pyplot as plt
 import numpy as np
 
-# 이미지 시각화 함수
+# Image visualization function
 def imshow(img):
     img = img / 2 + 0.5     # unnormalize
     npimg = img.numpy()
@@ -126,13 +126,13 @@ def imshow(img):
     plt.show()
 
 
-# 학습용 이미지를 무작위로 가져오기
+# Get random training images
 dataiter = iter(trainloader)
 images, labels = next(dataiter)
 
-# 이미지 보여주기
+# Show the images
 imshow(torchvision.utils.make_grid(images))
-# 정답(label) 출력
+# Print the labels
 print(' '.join('%5s' % classes[labels[j]] for j in range(4)))
 ```
 
@@ -220,26 +220,26 @@ optimizer = optim.SGD(model.parameters(), lr=0.001, momentum=0.9)
 ### 2.6 학습 진행
 
 ```python
-for epoch in range(1):   # 전체 데이터셋을 여러번 반복하기
+for epoch in range(1):   # loop over the whole dataset several times
 
     training_loss = 0.0
     model.train()
     for i, data in enumerate(trainloader):
-        # 입력 받기: 데이터는 [inputs, labels] 형태의 리스트
+        # Get the inputs: the data is a list of the form [inputs, labels]
         inputs, labels = data
 
-        # 파라미터 변화도(.grad)를 0으로 만들기
+        # Zero the parameter gradients (.grad)
         optimizer.zero_grad()
 
-        # 순전파 + 역전파 + 최적화
+        # forward + backward + optimize
         outputs = model(inputs)
-        loss = criterion(outputs, labels) # 손실을 계산
-        loss.backward() # 파라미터들의 에러에 대한 변화도를 계산함
-        optimizer.step() # loss function을 효율적으로 최소화 할 수 있게 파라미터 수정
+        loss = criterion(outputs, labels) # compute the loss
+        loss.backward() # compute the gradients of the error with respect to the parameters
+        optimizer.step() # update the parameters to minimize the loss function efficiently
 
-        # 통계 출력
+        # Print statistics
         training_loss += loss.item()
-        if i % 2000 == 1999:    # 미니배치 2000개 마다 출력
+        if i % 2000 == 1999:    # print every 2000 mini-batches
             print('[%d, %5d] loss: %.3f' %
                   (epoch + 1, i + 1, training_loss / 2000))
             training_loss = 0.0
@@ -277,16 +277,16 @@ val_loss = 0.0
 corrects = 0
 model.eval()
 for i, data in tqdm(enumerate(testloader)):
-    # 입력 받기: 데이터는 [inputs, labels] 형태의 리스트
+    # Get the inputs: the data is a list of the form [inputs, labels]
     inputs, labels = data
     # print(inputs.size)
 
-    # 순전파
+    # forward pass
     outputs = model(inputs)
-    loss = criterion(outputs, labels) # 손실을 계산
-    _, preds = torch.max(outputs, 1)  # 라벨을 예측
+    loss = criterion(outputs, labels) # compute the loss
+    _, preds = torch.max(outputs, 1)  # predict the labels
 
-    # 통계 출력
+    # Print statistics
     val_loss += loss.item()
     corrects += torch.sum(preds == labels.data)
 
@@ -313,15 +313,15 @@ val Loss: 1.3826 val Acc: 0.5029
 
 ### 2.8 새 이미지로 추론
 
-```python
+```python wide-ok
 from PIL import Image
 
-# test 이미지 불러오기
+# Load a test image
 image_file_path = 'data/goldenretriever-3724972_640.jpg'
-img_origin = Image.open(image_file_path)  # [높이][너비][색RGB]
+img_origin = Image.open(image_file_path)  # [height][width][color RGB]
 print('원본 크기:', np.shape(img_origin))
 
-# 데이터 전처리
+# Preprocess the data
 img = img_origin.resize((32, 32))
 print('resize 크기:', np.shape(img))
 input = transform(img)
@@ -330,19 +330,19 @@ print()
 
 # inference
 model.eval()
-output = model(input) # 모델에 입력 넣기
+output = model(input) # feed the input to the model
 print(output)
-_, preds = torch.max(output, 1)  # 라벨을 예측
+_, preds = torch.max(output, 1)  # predict the labels
 print(classes)
 
 print(preds)
-# 결과 시각화
+# Visualize the result
 plt.imshow(img_origin)
 plt.show()
 print('예측 class:', classes[preds[0]])
 ```
 
-```text
+```text wide-ok
 원본 크기: (426, 640, 3)
 resize 크기: (32, 32, 3)
 transform 크기: torch.Size([3, 32, 32])
@@ -507,7 +507,7 @@ graph LR
 import torch
 
 miniResNet = ResConv()
-input_x = torch.randn(16, 3, 32, 32) # 32x32 크기의 RGB 이미지를 인풋으로 가정, 16 => batch size
+input_x = torch.randn(16, 3, 32, 32) # assume a 32x32 RGB image as the input, 16 => batch size
 output = miniResNet(input_x)
 ```
 

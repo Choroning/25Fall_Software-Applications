@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lab.md) | [한국어](Concepts_Lab.ko.md)
 
-> **Last Updated:** 2026-11-04
+> **Last Updated:** 2026-11-27
 
 > **Learning Objectives:**
 > 1. Explain the roles of `__init__` and `forward` in a model class that inherits from `nn.Module`
@@ -56,7 +56,7 @@ In PyTorch, a neural network model is written as a class that inherits from `tor
 
 ### 2.1 Model Definition
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -101,7 +101,7 @@ output = cnn(input_x)  # Input Size: (16, 1, 20, 20)
 
 ### 2.2 Output and Size Computation
 
-```text
+```text wide-ok
 연산 전 torch.Size([16, 1, 20, 20])
 conv1 연산 후 torch.Size([16, 3, 16, 16])
 conv2 연산 후 torch.Size([16, 10, 12, 12])
@@ -137,7 +137,7 @@ There are 73,398 parameters in total, 98% of them in `fc1`. The batch size 16 st
 
 The following model reproduces CONV4, CONV5, POOL3, and the three fully connected layers of AlexNet from Section 2.12 of Lecture 2. Its input is $384 \times 13 \times 13$, the output size of CONV3.
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -195,7 +195,7 @@ print('\n최종 출력 결과:', output.size())
 
 ### 3.2 Output and Size Computation
 
-```text
+```text wide-ok
 연산 전: torch.Size([10, 384, 13, 13])
 conv1 block 후 결과: torch.Size([10, 384, 13, 13])
 conv2 block 후 결과: torch.Size([10, 256, 6, 6])
@@ -239,7 +239,7 @@ One sample is a 30 × 4 matrix (sequence length 30, 4 features), and a mini-batc
 
 ### 4.2 Model Definition
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -287,7 +287,7 @@ print(output)
 
 ### 4.3 Output
 
-```text
+```text wide-ok
 연산 전 torch.Size([32, 30, 4])
 최종층 출력 torch.Size([32, 30, 64])
 마지막 hidden unit 출력 torch.Size([32, 64])
@@ -321,7 +321,7 @@ The Korean labels mean "before the operations" (연산 전), "output of the fina
 
 The same problem is solved with the bidirectional LSTM of Section 3.9 of Lecture 2. The notebook also includes a figure of the bidirectional LSTM like Figure 18 (b) of Lecture 2.
 
-```python
+```python wide-ok
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -373,7 +373,7 @@ The differences from the unidirectional model are as follows.
 
 ### 5.2 Output and the Last Outputs of the Two Directions
 
-```text
+```text wide-ok
 연산 전 torch.Size([32, 30, 4])
 최종층 출력 torch.Size([32, 30, 128])
 합치기 전 o1 torch.Size([32, 64])
