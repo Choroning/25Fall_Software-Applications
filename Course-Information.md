@@ -2,7 +2,7 @@
 
 [Repository Guide](README.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **Last Updated:** 2026-11-24
+> **Last Updated:** 2026-12-08
 
 ## Table of Contents
 
@@ -117,15 +117,6 @@
 | W14 | 12/2 | Presentation sessions | Individual project proposal presentations |
 | W15 | 12/9 | Presentation sessions | Individual project proposal presentations |
 | W16 | 12/16 | Final Exam |  |
-
-- The planned topics follow the weekly study contents of the syllabus. The syllabus plans Week 1 and Weeks 14-15 as lectures and discussion and Weeks 2-7 and 9-13 as lectures and practice, and it assigns creative convergence as the core competency of Weeks 14-15 and practical application as that of the other weeks.
-- Because Week 6 was canceled for the Chuseok holidays, the actual progress fell behind the plan. Deep learning fundamentals were covered in Weeks 2-3, image processing in Weeks 4, 5, and 7, sound processing in Week 9, natural language processing in Weeks 10-11, and lightweight models in Week 12.
-- The lecture decks map to the lecture notes as follows. The deck numbers equal the `Lec##` numbers.
-  - Decks 1-9: [Lec01](Lecture-Notes/Lec01_Deep-Learning-Fundamentals/Concepts_Lecture.md) through [Lec09](Lecture-Notes/Lec09_Lightweight-Models/Concepts_Lecture.md), with the same numbers
-  - `1-1_load_vgg.ipynb`: the [Lec01 lab notes](Lecture-Notes/Lec01_Deep-Learning-Fundamentals/Concepts_Lab.md) and the example notebook `Example_Load-VGG.ipynb`
-  - `2_CNNRNN.ipynb`: the [Lec02 lab notes](Lecture-Notes/Lec02_Deep-Learning-Fundamentals-2/Concepts_Lab.md) and the example notebook `Example_CNN-RNN.ipynb`
-  - `3-1_training_tutorial.ipynb`, `3-2_ResNet_simple.ipynb`: the [Lec03 lab notes](Lecture-Notes/Lec03_Image-Processing-1/Concepts_Lab.md) and the example notebooks `Example_Training-Tutorial.ipynb` and `Example_ResNet-Simple.ipynb`
-- Page 36 of deck 4 (the Assignment 1 notice), page 42 of deck 8 (the Assignment 2 notice), and pages 30-31 of deck 9 (the proposal presentation announcement and reference sites) are course operations, so they are not included in the lecture notes. The assignments are summarized in [Section 3](#3-assessment).
 
 ---
 

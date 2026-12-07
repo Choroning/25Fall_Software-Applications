@@ -2,7 +2,7 @@
 
 [레포지토리 안내](README.ko.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **최종 수정일:** 2026-11-24
+> **최종 수정일:** 2026-12-08
 
 ## 목차
 
@@ -117,15 +117,6 @@
 | 14주차 | 12/2 | 발표 수업 | 개인 프로젝트 제안서 발표 |
 | 15주차 | 12/9 | 발표 수업 | 개인 프로젝트 제안서 발표 |
 | 16주차 | 12/16 | 기말시험 |  |
-
-- 계획된 주제는 강의계획서의 주별 학습 내용을 따릅니다. 강의계획서는 1주차와 14\~15주차를 강의와 토론으로, 2\~7주차와 9\~13주차를 강의와 실습으로 계획했고, 14\~15주차의 핵심역량을 창의융합으로, 나머지 주차의 핵심역량을 실무실용으로 두었습니다.
-- 6주차가 추석 연휴로 휴강하여 실제 진도는 계획보다 늦어졌습니다. 딥러닝 기초는 2\~3주차, 영상처리는 4, 5, 7주차, 소리처리는 9주차, 자연어 처리는 10\~11주차, 경량 모델은 12주차에 다뤘습니다.
-- 강의자료와 강의 노트의 대응은 다음과 같습니다. 강의자료의 번호와 `Lec##`의 번호가 같습니다.
-  - 강의자료 1~9: 번호가 같은 [Lec01](Lecture-Notes/Lec01_Deep-Learning-Fundamentals/Concepts_Lecture.ko.md)부터 [Lec09](Lecture-Notes/Lec09_Lightweight-Models/Concepts_Lecture.ko.md)까지
-  - `1-1_load_vgg.ipynb`: [Lec01 실습 노트](Lecture-Notes/Lec01_Deep-Learning-Fundamentals/Concepts_Lab.ko.md)와 예제 노트북 `Example_Load-VGG.ipynb`
-  - `2_CNNRNN.ipynb`: [Lec02 실습 노트](Lecture-Notes/Lec02_Deep-Learning-Fundamentals-2/Concepts_Lab.ko.md)와 예제 노트북 `Example_CNN-RNN.ipynb`
-  - `3-1_training_tutorial.ipynb`, `3-2_ResNet_simple.ipynb`: [Lec03 실습 노트](Lecture-Notes/Lec03_Image-Processing-1/Concepts_Lab.ko.md)와 예제 노트북 `Example_Training-Tutorial.ipynb`, `Example_ResNet-Simple.ipynb`
-- 강의자료 4의 36쪽(과제 1 안내), 강의자료 8의 42쪽(과제 2 안내), 강의자료 9의 30\~31쪽(제안서 발표 안내와 참고 사이트)은 수업 운영 내용이어서 강의 노트에 넣지 않았습니다. 과제는 [3절](#3-평가)에 정리했습니다.
 
 ---
 
